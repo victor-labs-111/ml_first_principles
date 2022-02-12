@@ -14,8 +14,8 @@ Xb = np.c_[np.ones((n, 1)), X]
 y = Xb @ true_theta + np.random.randn(n, 1)
 
 theta = np.zeros((3, 1))
-lr = 0.1
-epochs = 1000
+lr = 0.005  # 0.1 and 0.01 both diverge, feature 2 is ~10x bigger than feature 1
+epochs = 5000
 
 # old loop version
 # w = 0
@@ -36,4 +36,3 @@ for i in range(epochs):
         print("epoch", i, "loss", loss)
 
 print(theta.ravel())
-# TODO loss becomes nan after a few epochs??
