@@ -1,33 +1,39 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# simple linear regression y = w*x + b trained with gradient descent
-# following the andrew ng lectures
+# linear regression with gradient descent, vectorized
+# theta = [b, w1, w2] and X gets a column of ones for the bias
 
 np.random.seed(0)
-X = 2 * np.random.rand(100, 1)
-y = 4 + 3 * X + np.random.randn(100, 1)
+n = 100
+X = 2 * np.random.rand(n, 2)
+X[:, 1] = X[:, 1] * 10  # second feature on a bigger scale
+true_theta = np.array([[4], [3], [-0.5]])
 
-# plt.scatter(X, y)
-# plt.show()
+Xb = np.c_[np.ones((n, 1)), X]
+y = Xb @ true_theta + np.random.randn(n, 1)
 
-w = 0
-b = 0
+theta = np.zeros((3, 1))
 lr = 0.1
 epochs = 1000
-n = len(X)
+
+# old loop version
+# w = 0
+# b = 0
+# for i in range(epochs):
+#     y_pred = w * X + b
+#     dw = (-2 / n) * np.sum(X * (y - y_pred))
+#     db = (-2 / n) * np.sum(y - y_pred)
+#     w = w - lr * dw
+#     b = b - lr * db
 
 for i in range(epochs):
-    y_pred = w * X + b
-    loss = np.mean((y - y_pred) ** 2)
-    # gradiant of the loss wrt w and b
-    dw = (-2 / n) * np.sum(X * (y - y_pred))
-    db = (-2 / n) * np.sum(y - y_pred)
-    # print(dw, db)
-    w = w - lr * dw
-    b = b - lr * db
+    y_pred = Xb @ theta
+    loss = np.mean((y_pred - y) ** 2)
+    grad = (2 / n) * Xb.T @ (y_pred - y)
+    theta = theta - lr * grad
     if i % 100 == 0:
         print("epoch", i, "loss", loss)
 
-print("w =", w, "b =", b)
-# should be close to 3 and 4
+print(theta.ravel())
+# TODO loss becomes nan after a few epochs??
