@@ -36,3 +36,8 @@ for i in range(epochs):
         print("epoch", i, "loss", loss)
 
 print(theta.ravel())
+
+# normal equation
+theta_best = np.linalg.inv(Xb.T @ Xb) @ Xb.T @ y
+print("normal eq:", theta_best.ravel())
+print("diff:", np.abs(theta - theta_best).max())
