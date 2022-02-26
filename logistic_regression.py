@@ -27,3 +27,11 @@ for i in range(2000):
         print(i, loss)
 
 print(theta)
+
+
+def predict(X, theta):
+    return (sigmoid(X @ theta) >= 0.5).astype(int)
+
+
+acc = np.mean(predict(Xb, theta) == y)
+print("accuracy:", acc)
