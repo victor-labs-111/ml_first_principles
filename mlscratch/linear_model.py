@@ -13,6 +13,7 @@ class LinearRegression:
 
     def fit(self, X, y):
         X = np.c_[np.ones(len(X)), X]
+        y = np.asarray(y).ravel()
         self.theta = np.zeros(X.shape[1])
         self.losses = []
         n = len(y)
@@ -35,6 +36,7 @@ class LogisticRegression:
 
     def fit(self, X, y):
         X = np.c_[np.ones(len(X)), X]
+        y = np.asarray(y).ravel()
         self.theta = np.zeros(X.shape[1])
         self.losses = []
         eps = 1e-15
