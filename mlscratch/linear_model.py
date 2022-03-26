@@ -2,8 +2,17 @@ import numpy as np
 
 
 def sigmoid(z):
-    z = np.clip(z, -500, 500)
-    return 1 / (1 + np.exp(-z))
+    # z = np.clip(z, -500, 500)
+    # return 1 / (1 + np.exp(-z))
+    # ^ clipping still gave overflow warnings + log(0) problems, this version only ever
+    # calls exp on negative numbers so it can't overflow
+    z = np.asarray(z, dtype=float)
+    out = np.empty_like(z)
+    pos = z >= 0
+    out[pos] = 1 / (1 + np.exp(-z[pos]))
+    ez = np.exp(z[~pos])
+    out[~pos] = ez / (1 + ez)
+    return out
 
 
 class LinearRegression:
@@ -39,13 +48,14 @@ class LogisticRegression:
         y = np.asarray(y).ravel()
         self.theta = np.zeros(X.shape[1])
         self.losses = []
-        eps = 1e-15
         for i in range(self.n_iters):
-            p = sigmoid(X @ self.theta)
-            p = np.clip(p, eps, 1 - eps)
-            loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+            z = X @ self.theta
+            # p = np.clip(sigmoid(z), 1e-15, 1 - 1e-15)
+            # loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+            # same thing but stable: log(1 + e^z) - y*z
+            loss = np.mean(np.logaddexp(0, z) - y * z)
             self.losses.append(loss)
-            grad = X.T @ (p - y) / len(y)
+            grad = X.T @ (sigmoid(z) - y) / len(y)
             self.theta = self.theta - self.lr * grad
         return self
 
