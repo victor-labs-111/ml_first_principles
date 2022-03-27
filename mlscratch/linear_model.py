@@ -15,6 +15,23 @@ def sigmoid(z):
     return out
 
 
+def mse_loss_grad(theta, X, y):
+    # X already has the column of ones
+    n = len(y)
+    err = X @ theta - y
+    loss = np.mean(err ** 2)
+    grad = (2 / n) * X.T @ err
+    return loss, grad
+
+
+def logistic_loss_grad(theta, X, y):
+    z = X @ theta
+    # log(1 + e^z) - y*z is the cross entropy rewritten, logaddexp doesnt overflow
+    loss = np.mean(np.logaddexp(0, z) - y * z)
+    grad = X.T @ (sigmoid(z) - y) / len(y)
+    return loss, grad
+
+
 class LinearRegression:
     def __init__(self, lr=0.05, n_iters=1000):
         self.lr = lr
@@ -25,11 +42,9 @@ class LinearRegression:
         y = np.asarray(y).ravel()
         self.theta = np.zeros(X.shape[1])
         self.losses = []
-        n = len(y)
         for i in range(self.n_iters):
-            err = X @ self.theta - y
-            self.losses.append(np.mean(err ** 2))
-            grad = (2 / n) * X.T @ err
+            loss, grad = mse_loss_grad(self.theta, X, y)
+            self.losses.append(loss)
             self.theta = self.theta - self.lr * grad
         return self
 
@@ -49,13 +64,8 @@ class LogisticRegression:
         self.theta = np.zeros(X.shape[1])
         self.losses = []
         for i in range(self.n_iters):
-            z = X @ self.theta
-            # p = np.clip(sigmoid(z), 1e-15, 1 - 1e-15)
-            # loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
-            # same thing but stable: log(1 + e^z) - y*z
-            loss = np.mean(np.logaddexp(0, z) - y * z)
+            loss, grad = logistic_loss_grad(self.theta, X, y)
             self.losses.append(loss)
-            grad = X.T @ (sigmoid(z) - y) / len(y)
             self.theta = self.theta - self.lr * grad
         return self
 
