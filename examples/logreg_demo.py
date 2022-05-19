@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from mlscratch.linear_model import LogisticRegression
+from mlscratch.linear_model import LogisticRegression  # noqa: E402
 
 np.random.seed(1)
 n = 100

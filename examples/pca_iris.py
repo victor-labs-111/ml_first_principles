@@ -2,11 +2,10 @@ import os
 import sys
 
 import matplotlib.pyplot as plt
-import numpy as np
 from sklearn.datasets import load_iris
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from mlscratch.pca import PCA
+from mlscratch.pca import PCA  # noqa: E402
 
 X, y = load_iris(return_X_y=True)
 

@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from mlscratch.linear_model import LinearRegression
+from mlscratch.linear_model import LinearRegression  # noqa: E402
 
 np.random.seed(0)
 X = 2 * np.random.rand(100, 1)

@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from mlscratch.kmeans import KMeans
+from mlscratch.kmeans import KMeans  # noqa: E402
 
 rng = np.random.default_rng(0)
 X = np.vstack([

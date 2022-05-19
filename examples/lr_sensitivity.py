@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from mlscratch.linear_model import LinearRegression
+from mlscratch.linear_model import LinearRegression  # noqa: E402
 
 # how does the learning rate change convergence?
 np.random.seed(0)
