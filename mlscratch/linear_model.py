@@ -2,10 +2,7 @@ import numpy as np
 
 
 def sigmoid(z):
-    # z = np.clip(z, -500, 500)
-    # return 1 / (1 + np.exp(-z))
-    # ^ clipping still gave overflow warnings + log(0) problems, this version only ever
-    # calls exp on negative numbers so it can't overflow
+    """only ever calls exp on negative numbers so it cant overflow"""
     z = np.asarray(z, dtype=float)
     out = np.empty_like(z)
     pos = z >= 0
@@ -75,6 +72,3 @@ class LogisticRegression:
 
     def predict(self, X):
         return (self.predict_proba(X) >= 0.5).astype(int)
-
-    # def score(self, X, y):
-    #     return np.mean(self.predict(X) == y)

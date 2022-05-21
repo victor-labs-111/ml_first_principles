@@ -45,10 +45,6 @@ class KMeans:
                 break
             labels = new_labels
             centers = self._update_centers(X, labels)
-        # old loop version (way too slow for 1000+ points)
-        # for i in range(len(X)):
-        #     dists = [np.linalg.norm(X[i] - c) for c in centers]
-        #     labels[i] = np.argmin(dists)
         self.cluster_centers_ = centers
         self.labels_ = labels
         self.inertia_ = np.sum((X - centers[labels]) ** 2)

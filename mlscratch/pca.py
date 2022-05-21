@@ -15,11 +15,6 @@ class PCA:
         U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
         self.components = Vt[:self.n_components]
         self.explained_variance = S[:self.n_components] ** 2 / (len(X) - 1)
-        # old eig version
-        # cov = Xc.T @ Xc / (len(X) - 1)
-        # eigvals, eigvecs = np.linalg.eig(cov)
-        # order = np.argsort(eigvals.real)[::-1]
-        # self.components = eigvecs[:, order[:self.n_components]].real.T
         return self
 
     def transform(self, X):
