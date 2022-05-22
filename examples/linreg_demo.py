@@ -1,19 +1,22 @@
+"""Linear regression on synthetic data: gradient descent vs least squares."""
 import os
 import sys
 
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from mlscratch.linear_model import LinearRegression  # noqa: E402
+from mlscratch.linear_model import LinearRegression, add_intercept, lstsq_solution  # noqa: E402
 
-np.random.seed(0)
-X = 2 * np.random.rand(100, 1)
-y = 4 + 3 * X + np.random.randn(100, 1)
+SEED = 0
 
-model = LinearRegression(lr=0.1, n_iters=1000)
-model.fit(X, y)
-print("theta:", model.theta)  # should be close to [4, 3]
+rng = np.random.RandomState(SEED)
+X = 2 * rng.rand(100, 1)
+y = 4 + 3 * X.ravel() + rng.randn(100)
 
-# normal equation to compare
-Xb = np.c_[np.ones(len(X)), X]
-print("normal eq:", np.linalg.inv(Xb.T @ Xb) @ Xb.T @ y.ravel())
+model = LinearRegression(lr=0.1, tol=1e-8).fit(X, y)
+ref = lstsq_solution(add_intercept(X), y)
+
+print("gradient descent:", model.theta_)
+print("iterations:", model.n_iter_, "converged:", model.converged_)
+print("lstsq:           ", ref)
+print(f"max abs diff: {np.max(np.abs(model.theta_ - ref)):.2e}")
