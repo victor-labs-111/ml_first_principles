@@ -10,6 +10,8 @@ Loss scaling (written down here because I kept mixing it up):
 X inside the loss functions always includes the column of ones (see add_intercept).
 
 Stopping rule: stop as soon as max_j |grad_j| < tol, otherwise after max_iter steps.
+LinearRegression also stops if the loss becomes inf/nan (lr too big), converged_ is
+False in that case.
 """
 import numpy as np
 
@@ -70,12 +72,16 @@ class LinearRegression:
     def fit(self, X, y):
         Xb = add_intercept(X)
         y = np.asarray(y, dtype=float).ravel()
+        if Xb.shape[0] != y.shape[0]:
+            raise ValueError(f"X has {Xb.shape[0]} rows but y has {y.shape[0]}")
         theta = np.zeros(Xb.shape[1])
         self.losses_ = []
         self.converged_ = False
         for i in range(self.max_iter):
             loss, grad = mse_loss_grad(theta, Xb, y)
             self.losses_.append(loss)
+            if not np.isfinite(loss):
+                break  # diverged
             if np.max(np.abs(grad)) < self.tol:
                 self.converged_ = True
                 break
@@ -97,6 +103,10 @@ class LogisticRegression:
     def fit(self, X, y):
         Xb = add_intercept(X)
         y = np.asarray(y, dtype=float).ravel()
+        if Xb.shape[0] != y.shape[0]:
+            raise ValueError(f"X has {Xb.shape[0]} rows but y has {y.shape[0]}")
+        if not np.all((y == 0) | (y == 1)):
+            raise ValueError("y should only contain 0 and 1")
         theta = np.zeros(Xb.shape[1])
         self.losses_ = []
         self.converged_ = False
