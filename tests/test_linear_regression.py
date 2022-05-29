@@ -4,6 +4,16 @@ import pytest
 from mlscratch.linear_model import LinearRegression, add_intercept, lstsq_solution
 
 
+def test_y_equals_2x_plus_1():
+    # x = 0, 1, 2 and y = 2x + 1 exactly -> intercept 1, slope 2
+    X = np.array([[0.0], [1.0], [2.0]])
+    y = 2 * X.ravel() + 1
+    model = LinearRegression(lr=0.1, max_iter=10000, tol=1e-10).fit(X, y)
+    assert model.converged_
+    assert np.allclose(model.theta_, [1.0, 2.0], atol=1e-6)
+    assert np.allclose(lstsq_solution(add_intercept(X), y), [1.0, 2.0])
+
+
 def test_matches_lstsq_random():
     rng = np.random.RandomState(0)
     X = rng.randn(200, 3)
