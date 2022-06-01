@@ -3,9 +3,9 @@
 Loss scaling (written down here because I kept mixing it up):
   squared error:  L(theta) = 1/(2n) ||X theta - y||^2
                   grad     = 1/n X^T (X theta - y)
-  logistic:       L(theta) = 1/n sum_i [log(1 + e^z_i) - y_i z_i]
-                  grad     = 1/n X^T (sigmoid(z) - y)
-                  with z = X theta
+  logistic:       L(theta) = 1/n sum_i [log(1 + e^z_i) - y_i z_i] + l2/2 ||w||^2
+                  grad     = 1/n X^T (sigmoid(z) - y) + l2 w
+                  with z = X theta and w = theta without the intercept (not penalized)
 
 X inside the loss functions always includes the column of ones (see add_intercept).
 
@@ -43,13 +43,18 @@ def mse_loss_grad(theta, X, y):
     return loss, grad
 
 
-def logistic_loss_grad(theta, X, y):
+def logistic_loss_grad(theta, X, y, l2=0.0):
     n = X.shape[0]
     z = X @ theta
     # log(1 + e^z) - y z is the cross entropy rewritten (see notes), and
     # logaddexp(0, z) computes log(1 + e^z) without overflowing for big z
     loss = np.mean(np.logaddexp(0.0, z) - y * z)
     grad = X.T @ (sigmoid(z) - y) / n
+    if l2 > 0:
+        w = theta.copy()
+        w[0] = 0.0  # dont penalize the intercept
+        loss = loss + 0.5 * l2 * (w @ w)
+        grad = grad + l2 * w
     return loss, grad
 
 
@@ -95,10 +100,11 @@ class LinearRegression:
 
 
 class LogisticRegression:
-    def __init__(self, lr=0.5, max_iter=10000, tol=1e-8):
+    def __init__(self, lr=0.5, max_iter=10000, tol=1e-8, l2=0.0):
         self.lr = lr
         self.max_iter = max_iter
         self.tol = tol
+        self.l2 = l2
 
     def fit(self, X, y):
         Xb = add_intercept(X)
@@ -111,7 +117,7 @@ class LogisticRegression:
         self.losses_ = []
         self.converged_ = False
         for i in range(self.max_iter):
-            loss, grad = logistic_loss_grad(theta, Xb, y)
+            loss, grad = logistic_loss_grad(theta, Xb, y, self.l2)
             self.losses_.append(loss)
             if np.max(np.abs(grad)) < self.tol:
                 self.converged_ = True

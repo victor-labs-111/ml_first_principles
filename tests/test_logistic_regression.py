@@ -54,6 +54,28 @@ def test_matches_sklearn_no_penalty():
     assert np.allclose(ours.theta_, np.r_[sk.intercept_, sk.coef_.ravel()], atol=1e-5)
 
 
+def test_matches_sklearn_l2():
+    X, y = make_overlapping_blobs(seed=3)
+    l2 = 0.1
+    ours = LogisticRegression(lr=1.0, max_iter=20000, tol=1e-9, l2=l2).fit(X, y)
+    # sklearn minimizes 1/2 ||w||^2 + C sum(loss), mine is 1/n sum(loss) + l2/2 ||w||^2
+    # -> same minimizer when C = 1 / (n * l2)
+    sk = SkLogReg(C=1 / (len(y) * l2), solver="newton-cg", tol=1e-8).fit(X, y)
+    assert ours.converged_
+    assert np.allclose(ours.theta_, np.r_[sk.intercept_, sk.coef_.ravel()], atol=1e-5)
+
+
+def test_separable_needs_l2():
+    # perfectly separable -> without a penalty the weights just keep growing
+    X = np.array([[-2.0], [-1.0], [1.0], [2.0]])
+    y = np.array([0.0, 0.0, 1.0, 1.0])
+    plain = LogisticRegression(lr=1.0, max_iter=2000).fit(X, y)
+    reg = LogisticRegression(lr=1.0, max_iter=2000, l2=0.1).fit(X, y)
+    assert not plain.converged_
+    assert reg.converged_
+    assert abs(reg.theta_[1]) < abs(plain.theta_[1])
+
+
 def test_bad_labels():
     with pytest.raises(ValueError):
         LogisticRegression().fit(np.zeros((3, 1)), np.array([0, 1, 2]))

@@ -51,14 +51,15 @@ def test_mse_grad(seed):
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
-def test_logistic_grad(seed):
+@pytest.mark.parametrize("l2", [0.0, 0.1])
+def test_logistic_grad(seed, l2):
     rng = np.random.RandomState(seed)
     X = np.c_[np.ones(20), rng.randn(20, 3)]
     y = (rng.rand(20) > 0.5).astype(float)
     theta = rng.randn(4)
 
     def f(t):
-        return logistic_loss_grad(t, X, y)[0]
+        return logistic_loss_grad(t, X, y, l2)[0]
 
-    _, g = logistic_loss_grad(theta, X, y)
+    _, g = logistic_loss_grad(theta, X, y, l2)
     assert rel_error(g, numerical_grad(f, theta)) < TOL
