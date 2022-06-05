@@ -32,7 +32,8 @@ every step. so:
   equation in february)
 - fix: standardize the features
 
-TODO: check the threshold with an actual experiment
+`examples/lr_sensitivity.py` predicts the threshold from the eigenvalues before running gd,
+and it matches (just below converges, just above blows up).
 
 ## stopping rule
 stop when $\max_j |\partial L / \partial \theta_j| <$ tol (default 1e-8) or after max_iter steps.
