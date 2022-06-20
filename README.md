@@ -1,7 +1,6 @@
 # ml-from-scratch
 
-Implementing some ML algorithms from scratch with numpy to actualy understand how they work
-(spring 2022, next to my intro ML class). Nothing here is meant to be fast or used for real
+Implementing some ML algorithms from scratch with numpy to actually understand how they work. Nothing here is meant to be fast or used for real
 work, use scikit-learn for that :)
 
 ## What's in here

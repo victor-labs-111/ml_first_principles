@@ -27,7 +27,7 @@ for very negative z `np.exp(-z)` overflows. for z < 0 use $e^z / (1 + e^z)$ inst
 (same value, but exp only ever gets a negative argument). clipping z to [-500, 500] also
 "works" but its a hack.
 
-## seperable data
+## separable data
 if the classes can be seperated perfectly the loss keeps going down as $\|\theta\| \to \infty$,
 so there is no minimum and gd never converges. adding $\frac{\lambda}{2}\|w\|^2$ (not on the
 intercept) fixes that, the gradient gets $+\lambda w$.
