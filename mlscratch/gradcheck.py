@@ -7,8 +7,8 @@ def numerical_grad(f, theta, h=1e-6):
     g_i = (f(theta + h e_i) - f(theta - h e_i)) / (2h)
 
     The error is O(h^2) (forward differences are only O(h), that's why my first
-    check in check_grad.py was only accurate to ~1e-5). Only makes sense where
-    f is smooth around theta.
+    forward difference check in march was only accurate to ~1e-5). Only makes
+    sense where f is smooth around theta.
     """
     theta = np.asarray(theta, dtype=float)
     g = np.zeros_like(theta)
